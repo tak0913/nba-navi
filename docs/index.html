@@ -315,14 +315,14 @@ function isHidden(r){
 const weekStart=Tiers.weekStart, daysBetween=Tiers.daysBetween;
 function computeTiers(){
   VISIBLE=DATA.archive.filter(r=>!isHidden(r));
-  DATA.archive.forEach(r=>{r.tier=null;r.ss_confirmed=false;r.season_rank=null;r.month_rank=null;r.up_from=null;r.story=null});
+  DATA.archive.forEach(r=>{r.tier=null;r.ss_confirmed=false;r.season_rank=null;r.month_rank=null;r.up_from=null;r.story=null;r.j_note=null});
   Tiers.assignTiers(VISIBLE,{T:DATA.tiers,R:DATA.rules,prev:DATA.prev,today:DATA.today,upgrades:DATA.upgrades,judged:DATA.judged,claude_max_steps:DATA.claude_max_steps});
   const byId={}; DATA.archive.forEach(r=>byId[r.id]=r);
   allDays().forEach(d=>d.games.forEach(g=>{
     const r=byId[g.id], isFavTeam=!!FAV&&g.teams.some(t=>t.abbr===FAV);
     g.favorite=isFavTeam&&(!r||isHidden(r));
-    g.tier=null; g.ss_confirmed=false; g.season_rank=null; g.up_from=null; g.story=null;
-    if(r&&!g.favorite){g.tier=r.tier;g.ss_confirmed=r.ss_confirmed;g.season_rank=r.season_rank;g.month_rank=r.month_rank;g.up_from=r.up_from;g.story=r.story}
+    g.tier=null; g.ss_confirmed=false; g.season_rank=null; g.up_from=null; g.story=null; g.j_note=null;
+    if(r&&!g.favorite){g.tier=r.tier;g.ss_confirmed=r.ss_confirmed;g.season_rank=r.season_rank;g.month_rank=r.month_rank;g.up_from=r.up_from;g.story=r.story;g.j_note=r.j_note}
   }));
 }
 function topicFor(f){return DATA.topic_prefix+(f?f.toLowerCase():"none")}
@@ -352,7 +352,7 @@ function favNote(g){
     ?`<div class="favnote">🔒 推しの試合なので、ランクは24時間かくしてるよ。見終わったら下のボタンで出せる</div>`
     :`<div class="favnote">🔒 推しの試合は、終わってから24時間ランクをかくすよ</div>`;
 }
-function upLine(r){return r.up_from&&r.up_from!==r.tier?`<div class="meta" style="color:var(--ss)">${r.up_from}→${r.tier}(${esc(r.story)})</div>`:""}
+function upLine(r){return r.up_from&&r.up_from!==r.tier?`<div class="meta" style="color:var(--ss)">${r.up_from}→${r.tier}(${esc(r.story)})</div>`:r.j_note?`<div class="meta" style="color:var(--sub)">${esc(r.j_note)}</div>`:""}
 // データの更新(GitHubの定期実行)は遅れることがあるので、開始時刻を過ぎていたら「始まってる」とみなす
 function pastStart(g){return g.state==="pre"&&g.start_utc&&Date.now()>=Date.parse(g.start_utc)}
 function isPre(g){return g.state==="pre"&&!g.completed&&!pastStart(g)}
@@ -638,37 +638,65 @@ function ownerTopic(){return store.get("owner_topic")||""}
 // 持ち主用のリンク(?owner=チャンネル名)で開いたら、そのチャンネル名をこのスマホに保存して、アドレスからは消す
 (function(){try{const v=new URLSearchParams(location.search).get("owner"); if(v&&/^[\w-]{6,64}$/.test(v)){store.set("owner_topic",v); history.replaceState(null,"",location.pathname)}}catch(e){}})();
 const JPICK={};
+const VERDICT_JA={adopt:"採用",partial:"一部採用",reject:"見送り"};
+const tj=t=>t==="-"?"ランク外":t;
+function reviewHtml(rv){
+  if(!rv) return "";
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><div class="q">🤖 Claudeの検討:${VERDICT_JA[rv.verdict]||""}${rv.verdict!=="reject"&&rv.to?`(${tj(rv.to)})`:""}</div>
+    ${rv.for?`<div><b>賛成の理由</b>:${esc(rv.for)}</div>`:""}
+    ${rv.against?`<div><b>反対の理由</b>:${esc(rv.against)}</div>`:""}
+    ${rv.why?`<div><b>結論</b>:${esc(rv.why)}</div>`:""}
+    ${(rv.looked||[]).length?`<div class="d">調べたもの:${rv.looked.map(esc).join("、")}</div>`:""}</div>`;
+}
+const JLAST={};
 function judgeBox(id,j){
-  let h="";
-  if(j){
-    const who=j.by==="owner"?"👑 持ち主の判定":"🤖 Claudeの判定";
-    const mv=j.from&&j.from!==j.to?`${j.from==="-"?"ランク外":j.from}→${j.to==="-"?"ランク外":j.to}`:`${j.to==="-"?"ランク外":j.to}のまま`;
-    h+=`<div class="judge"><div class="q">${who}:${mv}</div>${j.why?`<div>${esc(j.why)}</div>`:""}
-      ${(j.tags||[]).length?`<div class="d">何がすごかった?:${j.tags.map(esc).join("・")}</div>`:""}
+  let h=""; JLAST[id]=j;
+  if(j&&j.by==="claude"){
+    const mv=j.from&&j.from!==j.to?`${tj(j.from)}→${tj(j.to)}`:`${tj(j.to)}のまま`;
+    h+=`<div class="judge"><div class="q">🤖 Claudeの判定:${mv}</div>${j.why?`<div>${esc(j.why)}</div>`:""}
       ${(j.like||[]).length?`<div class="d">似ている前の判例:${j.like.map(esc).join("、")}</div>`:""}
-      ${j.by==="claude"?`<div class="d">点数の表には出ないすごさを、前に持ち主が上げた試合(判例)とくらべて決めたよ。上げるだけ・${DATA.claude_max_steps??1}段まで</div>`:""}</div>`;
+      <div class="d">点数の表には出ないすごさを、検討が済んだ判例とくらべて決めたよ。上げるだけ・${DATA.claude_max_steps??1}段まで</div></div>`;
+  }else if(j){
+    // 持ち主の判定=まず申し立て。Claudeが検討して、採用・一部採用・見送りを決める。見送り・一部採用でも、持ち主が理由を読んで押し直したら決定
+    const st=j.by==="owner"?"押し直して決定":j.by==="review"?"検討が済んでランクに入った":j.st==="reject"?"検討して見送り(ランクはそのまま)":"検討中(毎日16時ごろにClaudeが検討する。それまでランクは動かない)";
+    h+=`<div class="judge"><div class="q">👑 持ち主の${j.again?"判定":"申し立て"}:${j.from?tj(j.from)+"→":""}${tj(j.ask)}</div>
+      <div class="d">${st}</div>${j.why?`<div>${esc(j.why)}</div>`:""}
+      ${(j.tags||[]).length?`<div class="d">何がすごかった?:${j.tags.map(esc).join("・")}</div>`:""}
+      ${reviewHtml(j.review)}`;
+    const canAgain=ownerTopic()&&!j.again&&j.review&&(j.review.verdict==="reject"||(j.review.verdict==="partial"&&j.review.to!==j.ask));
+    if(canAgain) h+=`<button class="jsend" data-act="jagain" data-id="${id}">理由を読んだうえで、それでも ${tj(j.ask)} にする</button>
+      <div class="d" id="jam_${id}">押すとこれで決定(最後に決めるのは持ち主)。Claudeの判例にもなる</div>`;
+    h+=`</div>`;
   }
   if(!ownerTopic()) return h;
   const p=JPICK[id]||(JPICK[id]={to:"",tags:[]});
   const tiers=["SS","S","A","B","C"];
-  return h+`<div class="judge" id="jb_${id}"><div class="q">👑 持ち主の判定(あなただけに見えてる)</div>
+  return h+`<div class="judge" id="jb_${id}"><div class="q">👑 持ち主の申し立て(あなただけに見えてる)</div>
     <div class="d">この試合は何ランクがふさわしい?(今の計算と同じなら、それも判例になる)</div>
     <div class="rb">${tiers.map(t=>`<button class="${p.to===t?"on":""}" data-act="jto" data-id="${id}" data-v="${t}">${t}</button>`).join("")}</div>
     <div class="d">何がすごかった?(いくつでも)</div>
     <div class="tg">${(DATA.judge_tags||[]).map(t=>`<button class="${p.tags.includes(t)?"on":""}" data-act="jtag" data-id="${id}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <textarea id="jt_${id}" placeholder="ひとこと(例:41歳でこの万能ぶりは表じゃ測れない)">${esc(p.text||"")}</textarea>
     <button class="jsend" data-act="jsend" data-id="${id}" ${p.to?"":"disabled"}>送る</button>
-    <div class="d" id="jm_${id}">送ると次の更新(1時間以内)でランクに入って、Claudeが次から似た試合を自分で判断する材料(判例)になるよ</div></div>`;
+    <div class="d" id="jm_${id}">送ると「申し立て」になる。毎日16時ごろにClaudeが調べて検討して(採用・一部採用・見送り)、そのあとランクと判例に入るよ</div></div>`;
 }
+function gameName(id){const r=DATA.archive.find(x=>x.id===id); return r?`${r.date} ${r.away}@${r.home}`:""}
 function sendJudge(el){
   const id=el.dataset.id, p=JPICK[id]; if(!p||!p.to) return;
   const t=document.getElementById("jt_"+id); p.text=t?t.value.trim():"";
-  const r=DATA.archive.find(x=>x.id===id), game=r?`${r.date} ${r.away}@${r.home}`:"";
-  if(!p.tags.length&&!p.text){const m=document.getElementById("jm_"+id); if(m) m.textContent="何がすごかったか(選ぶかひとこと)がないと、Claudeが似た試合を見分けられないよ"; return}
+  if(!p.tags.length&&!p.text){const m=document.getElementById("jm_"+id); if(m) m.textContent="何がすごかったか(選ぶかひとこと)がないと、Claudeが検討できないよ"; return}
   el.disabled=true; el.textContent="送信中…";
-  fetch("https://ntfy.sh/"+ownerTopic(),{method:"POST",body:JSON.stringify({kind:"judge",gid:id,game,to:p.to,tags:p.tags,text:p.text})})
-    .then(r=>{if(!r.ok) throw 0; el.textContent="送った ✓"; const m=document.getElementById("jm_"+id); if(m) m.textContent="届いたよ。次の更新でランクに入る"})
+  fetch("https://ntfy.sh/"+ownerTopic(),{method:"POST",body:JSON.stringify({kind:"judge",gid:id,game:gameName(id),to:p.to,tags:p.tags,text:p.text})})
+    .then(r=>{if(!r.ok) throw 0; el.textContent="送った ✓"; const m=document.getElementById("jm_"+id); if(m) m.textContent="届いたよ。次の更新で「検討中」になって、Claudeの検討が済んだらランクに入る"})
     .catch(()=>{el.disabled=false; el.textContent="送れなかった。もう一度送る"});
+}
+// 検討を読んだうえで押し直す(元の申し立てと同じランク・理由で、again を付けて送る)
+function sendAgain(el,j){
+  const id=el.dataset.id; if(!j||!j.case) return;
+  el.disabled=true; el.textContent="送信中…";
+  fetch("https://ntfy.sh/"+ownerTopic(),{method:"POST",body:JSON.stringify({kind:"judge",gid:id,game:gameName(id),to:j.ask,tags:j.tags||[],text:j.why||"",again:true,re:j.case})})
+    .then(r=>{if(!r.ok) throw 0; el.textContent="送った ✓"; const m=document.getElementById("jam_"+id); if(m) m.textContent="届いたよ。次の更新(1時間以内)でランクに入る"})
+    .catch(()=>{el.disabled=false; el.textContent="送れなかった。もう一度押す"});
 }
 // ---- 見た人の「面白かった?」(匿名。同じスマホが押し直したら最後の1回だけ数える) ----
 const RATE_JA={good:"◎ 面白かった",ok:"○ 普通",bad:"△ イマイチ"};
@@ -909,9 +937,10 @@ function renderHelp(){
     const by={}; ts.forEach(t=>(by[t.label]=by[t.label]||[]).push(t));
     return Object.entries(by).map(([k,v])=>`<b>${esc(k)}</b><br>${v.map(t=>`・${t.teams.join(" vs ")}:${esc(t.text)}`).join("<br>")}`).join("<br><br>")+`<br><br><span style="color:var(--sub);font-size:12px">HCが代わったり、選手が移籍したら自動で外れる。強さはファイナル再戦>恩師vs教え子>古巣>師弟対決>一門の順</span>`})())}
   ${sec("話題の選手と判定(点数の表に出ないすごさ)",`<b>🗣 話題の選手</b>:その選手の名前が題名にある切り抜き動画が、<b>その選手にしては</b>何倍見られたか(その選手の前の試合の真ん中の値とくらべる)。${(DATA.spot||{}).ratio??4}倍以上で+${(DATA.spot||{}).bonus??5}点、${(DATA.spot||{}).ratio_big??8}倍以上で+${(DATA.spot||{}).bonus_big??10}点(${((DATA.spot||{}).min_views??800000)/10000}万再生未満は0点。名場面ボーナスと合わせて${(DATA.spot||{}).cap_with_moment??15}点まで)。年齢・節目・決め方みたいに、点数の表では測れないすごさを、見た人の反応で拾う。<br><br>
-    <b>👑 持ち主の判定</b>:作った人が「この試合はこのランク」と決めたもの。理由と「何がすごかったか」が判例として残る。<br>
-    <b>🤖 Claudeの判定</b>:Claudeが毎日、前の判例とくらべて「似たすごさ」の試合を上げる(上げるだけ・${DATA.claude_max_steps??1}段まで)。持ち主があとから直したら持ち主が優先。同じ種類の判例がたまったら、点数の決まりにするかを持ち主に提案する。<br>
-    <span style="color:var(--sub)">ランクの横に「B→A(持ち主の判定)」のように出る。理由は結果を開いたときだけ。</span>`)}
+    <b>👑 持ち主の申し立て</b>:作った人が「この試合はこのランクだと思う」と送ったもの。作った人が正しいとは限らないので、すぐにはランクに入らない。<br>
+    <b>🤖 Claudeの検討</b>:毎日16時ごろ、Claudeが申し立ての理由を読んで、試合のまとめ記事・現地の反応・数字・切り抜きの再生数・前の判例を自分で調べて、賛成の理由と反対の理由を両方書いてから「採用」「一部採用」「見送り」を決める。採用・一部採用ならランクに入る。見送り・一部採用でも、作った人が理由を読んで押し直したら、それで決定(最後に決めるのは作った人)。<br>
+    <b>🤖 Claudeの判定</b>:検討が済んだ判例とくらべて「似たすごさ」の試合を上げる(上げるだけ・${DATA.claude_max_steps??1}段まで)。同じ種類の判例がたまったら、点数の決まりにするかを作った人に提案する。<br>
+    <span style="color:var(--sub)">ランクの横に「B→A(申し立てを検討)」「持ち主の申し立て:検討中」のように出る。理由は結果を開いたときだけ。</span>`)}
   ${sec("7. 月末の決選投票(民衆が決める)",`毎月2日に、先月のS・Aの試合と「物語」(シーズンを通した50点ゲームの量産や、今まさに燃えている因縁の対決など。めったに出ない)を候補にして、公式Blueskyで投票を始める。<br>
     ・投票は候補の投稿に「いいね」(リポストも1票)<br>
     ・8日の12時に締め切って、上位${(DATA.vote||{}).winners??3}つを1段格上げ(A→S、S→SS候補)<br>
@@ -1009,7 +1038,7 @@ function renderSettings(){
   <div class="set"><h4>使い方</h4><button class="copy" data-act="ob" style="width:100%">使い方をもう一度見る</button></div>
   <div class="set"><h4>あなたの評価とランクのくらべ</h4>${myGaps()}</div>
   ${`<div class="set"><details ${ownerTopic()||/[?&#]owner/.test(location.href)?"open":""}><summary style="font-weight:700">持ち主用(作った人だけ)</summary>
-    <div style="font-size:13px">持ち主の通知チャンネル名(ntfy で受け取っている自分用のチャンネル)を入れると、結果の中に「持ち主の判定」が出る。送った判定はランクに入って、Claudeが似た試合を自分で判断するときの判例になる。</div>
+    <div style="font-size:13px">持ち主の通知チャンネル名(ntfy で受け取っている自分用のチャンネル)を入れると、結果の中に「持ち主の判定」が出る。送った判定は「申し立て」になって、Claudeが調べて検討してからランクに入り、似た試合を判断するときの判例になる。</div>
     <div class="topic"><input id="otopic" value="${esc(ownerTopic())}" placeholder="チャンネル名" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)"><button class="copy" data-act="osave">保存</button></div>
     <div style="color:var(--sub);font-size:12px;margin-top:8px">このスマホにだけ保存される。チャンネル名は人に教えないでね(知っている人は判定を送れてしまう)。消すと欄が消える。</div></details></div>`}
   <div class="set"><h4>この端末の情報</h4><div style="color:var(--sub);font-size:13px">推し:${FAV?esc(DATA.teams[FAV]||FAV):"なし"}<br>データ更新:${DATA.generated_at.replace("T"," ")}</div></div>`;
@@ -1100,6 +1129,7 @@ document.getElementById("main").addEventListener("click",e=>{
   if(act==="jtag"){const p=JPICK[id]||(JPICK[id]={to:"",tags:[]}), v=el.dataset.v;
     p.tags=p.tags.includes(v)?p.tags.filter(x=>x!==v):p.tags.concat(v); el.classList.toggle("on"); return}
   if(act==="jsend"){sendJudge(el);return}
+  if(act==="jagain"){sendAgain(el,JLAST[id]);return}
   if(act==="osave"){const v=(document.getElementById("otopic")||{}).value||""; store.set("owner_topic",v.trim()); render(); const b=document.querySelector('[data-act="osave"]'); if(b) b.textContent=v.trim()?"保存した ✓":"消した ✓"; return}
   if(act==="cal"){addCal(allGames().find(x=>x.id===id));return}
   if(act==="why"){

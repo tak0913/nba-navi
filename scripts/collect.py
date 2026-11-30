@@ -1130,6 +1130,8 @@ def assign_tiers_many(jobs, prev_records, today):
                 r["up_from"], r["story"] = o["up_from"], o["story"]
             if o.get("j_by"):
                 r["j_from"], r["j_by"] = o["j_from"], o["j_by"]
+            if o.get("j_note"):
+                r["j_note"] = o["j_note"]
     return jobs
 
 
@@ -1141,16 +1143,22 @@ def assign_tiers(records, prev_records, today):
 TIER_RANK = {"-": 0, "C": 1, "B": 2, "A": 3, "S": 4, "SS": 5}
 UPGRADES = os.path.join(HERE, "upgrades.json")   # 月末の決選投票で決まった格上げ(vote.py が書く)
 
-# ---------- 判定(持ち主の判定=判例と、それを読んだClaudeの判定) ----------
+# ---------- 判定(持ち主の申し立て → Claudeの検討 → 判例、それを読んだClaudeの判定) ----------
 # 2つのファイルに分ける(ボットとClaudeが同じファイルを書いて、ぶつかったときに片方が消えないように)。手順は tools/JUDGE.md
-#   scripts/judgments.json(ボットだけが書く):owner=持ち主がアプリの「持ち主の判定」から送ったもの(inbox.py が拾う)。1件=1つの判例。
-#       {"id", "gid", "at", "game", "to", "tags": [何がすごかった?], "text": ひとこと, "snap": そのときの試合の様子(collect.py が付ける)}
-#   scripts/claude_judge.json(Claudeだけが書く):claude={試合id: {"to": ランク or null(上げない), "why", "like": [似ている判例のid], "at"}}
+#   scripts/judgments.json(ボットだけが書く):owner=持ち主がアプリの「持ち主の判定」から送ったもの(inbox.py が拾う)。
+#       {"id", "gid", "at", "game", "to", "tags": [何がすごかった?], "text": ひとこと, "again": 検討を読んだうえで押し直したか,
+#        "re": 押し直したときの元の申し立てのid, "snap": そのときの試合の様子(collect.py が付ける)}
+#       持ち主の判定は、まず「申し立て」。持ち主が正しいとは限らないので、Claudeが検討してからランクに入る。
+#       検討で見送り・一部採用になっても、持ち主が理由を読んで押し直したら(again)それで決定=最後に決めるのは持ち主
+#   scripts/claude_judge.json(Claudeだけが書く):
+#       reviews={申し立てのid: {"verdict": adopt|partial|reject, "to", "for": 賛成の理由, "against": 反対の理由, "why": 結論, "looked": [調べたもの], "at"}}
+#       claude={試合id: {"to": ランク or null(上げない), "why", "like": [似ている判例のid], "at"}}
 #       rules=判例からルールにする提案(Claudeが書き、持ち主が決める)
 JUDGMENTS = os.path.join(HERE, "judgments.json")
 CLAUDE_JUDGE = os.path.join(HERE, "claude_judge.json")
 JUDGE_TAGS = ["得点の爆発", "得点以外の万能型", "ベテラン・年齢", "節目の記録", "ケガ明け・復帰", "劇的な決め方",
               "守備", "若手・ルーキー", "因縁・物語", "その他"]
+VERDICTS = ("adopt", "partial", "reject")
 
 
 def load_judgments():
@@ -1161,10 +1169,32 @@ def load_judgments():
     return j
 
 
+def _review_pub(rv):
+    if not isinstance(rv, dict) or rv.get("verdict") not in VERDICTS:
+        return None
+    return {"verdict": rv["verdict"], "to": rv.get("to"), "for": str(rv.get("for") or "")[:200],
+            "against": str(rv.get("against") or "")[:200], "why": str(rv.get("why") or "")[:200],
+            "looked": [str(x)[:30] for x in rv.get("looked") or []][:6], "at": rv.get("at")}
+
+
+def owner_state(o, reviews):
+    """持ち主の判定1件が、いまどうなっているか。
+    owner=押し直して決定 / review=検討して採用・一部採用 / ask=検討待ち(st=wait)か見送り(st=reject)"""
+    rv = _review_pub(reviews.get(o.get("id")))
+    if o.get("again"):
+        return {"by": "owner", "to": o["to"], "review": _review_pub(reviews.get(o.get("re")))}
+    if rv and rv["verdict"] != "reject" and rv.get("to") in TIER_RANK:
+        return {"by": "review", "to": rv["to"], "review": rv}
+    if rv:
+        return {"by": "ask", "to": None, "st": "reject", "review": rv}
+    return {"by": "ask", "to": None, "st": "wait", "review": None}
+
+
 def judged_all():
-    """試合id → 判定。同じ試合に持ち主の判定があれば持ち主が優先(Claudeの判定を直した記録にもなる)。持ち主は最後の1件"""
+    """試合id → 判定。同じ試合に持ち主の判定があれば、持ち主の最後の1件の状態が優先"""
     j = load_judgments()
     cj = load_json(CLAUDE_JUDGE, {}) or {}
+    reviews = cj.get("reviews") or {}
     out = {}
     for gid, c in (cj.get("claude") or {}).items():
         if isinstance(c, dict) and c.get("to") in TIER_RANK:
@@ -1172,8 +1202,9 @@ def judged_all():
                              "like": [str(x) for x in c.get("like") or []][:5], "at": c.get("at")}
     for o in sorted(j.get("owner") or [], key=lambda o: o.get("at") or ""):
         if o.get("to") in TIER_RANK and str(o.get("gid") or "").isdigit():
-            out[str(o["gid"])] = {"by": "owner", "to": o["to"], "why": str(o.get("text") or "")[:200],
-                                  "tags": [t for t in o.get("tags") or [] if t in JUDGE_TAGS], "case": o.get("id"), "at": o.get("at")}
+            out[str(o["gid"])] = {**owner_state(o, reviews), "ask": o["to"], "why": str(o.get("text") or "")[:200],
+                                  "tags": [t for t in o.get("tags") or [] if t in JUDGE_TAGS], "case": o.get("id"),
+                                  "again": bool(o.get("again")), "at": o.get("at")}
     return out
 
 
@@ -1182,7 +1213,7 @@ JUDGED = {}   # main() の最初に judged_all() で入れる
 
 def judged_public():
     """画面・ランク付けに渡す分(誰の判定か・何ランクか だけ。理由は結果を開いたときだけ)"""
-    return {gid: {"to": v["to"], "by": v["by"]} for gid, v in JUDGED.items()}
+    return {gid: {"to": v["to"], "by": v["by"], **({"st": v["st"]} if v.get("st") else {})} for gid, v in JUDGED.items()}
 
 
 def judge_snapshots(records):
@@ -2696,7 +2727,7 @@ def main():
     # 隠している間のお気に入りの試合は、比べる相手にも入れない(順位の抜けからバレないように)
     JUDGED.clear(); JUDGED.update(judged_all())
     for r in allrec:
-        for k in ("tier", "ss_confirmed", "season_rank", "month_rank", "j_from", "j_by"):
+        for k in ("tier", "ss_confirmed", "season_rank", "month_rank", "j_from", "j_by", "j_note"):
             r.pop(k, None)
     assign_tiers([r for r in allrec if not is_hidden(r)], prev_records, today)
     # 見方の一言用:隠している推しの試合も含めたランク(画面のランク・通知・順位には使わない)

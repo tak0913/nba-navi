@@ -210,7 +210,7 @@
     "cap_with_moment": 15
   },
   "judge": {
-    "_note": "持ち主の判定(scripts/judgments.json の owner)はランクをそのまま決める(上げも下げも)。Claudeの判定(claude)は上げるだけ・claude_max_steps段まで。持ち主があとから同じ試合を判定したら持ち主が優先(=Claudeが直された記録になる)。同じ『何がすごかった?』の判例が rule_after 件たまったら、Claudeがルールにする提案を出す",
+    "_note": "持ち主の判定(scripts/judgments.json の owner)は、まず申し立て。Claudeが毎日の判定で調べて検討し(claude_judge.json の reviews:採用・一部採用・見送り)、採用・一部採用ならそのランクにする。見送り・一部採用でも、持ち主が理由を読んで押し直したら(again)それで決定(上げも下げも)。Claudeの判定(claude)は検討が済んだ判例とくらべて上げるだけ・claude_max_steps段まで。同じ『何がすごかった?』の判例が rule_after 件たまったら、Claudeがルールにする提案を出す",
     "claude_max_steps": 1,
     "rule_after": 3
   }

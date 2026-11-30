@@ -303,7 +303,8 @@ def test_bsky():
 
 
 def test_judge():
-    # 持ち主はランクをそのまま決める(上げも下げも)。Claudeは上げるだけ・1段まで。同じ試合は持ち主が優先
+    # 持ち主の判定はまず申し立て(ランクは動かない)。Claudeの検討で採用・一部採用ならそのランク。押し直し(owner)はそのまま決める。
+    # Claudeの判定は上げるだけ・1段まで
     today = dt.date(2027, 2, 28)
     rs = [rec(i, f"2027-02-{1 + i % 7:02d}", 10 + i * 2.5) for i in range(40)]
     C.assign_tiers(rs, {}, today)
@@ -315,20 +316,37 @@ def test_judge():
     try:
         C.JUDGED.clear()
         C.JUDGED.update({low: {"by": "claude", "to": "S", "why": ""}, hi: {"by": "owner", "to": "C", "why": ""},
-                         mid: {"by": "owner", "to": "S", "why": ""}})
+                         mid: {"by": "review", "to": "A", "why": ""}})
         C.assign_tiers(rs, {}, today)
         by = {r["id"]: r for r in rs}
         check("judge.claude_one_step", by[low]["tier"], "B")
         check("judge.claude_story", by[low]["story"], "Claudeの判定")
         check("judge.owner_down", by[hi]["tier"], "C")
-        check("judge.owner_up", by[mid]["tier"], "S")
+        check("judge.review_up", by[mid]["tier"], "A")
+        check("judge.review_story", by[mid]["story"], "申し立てを検討")
         check("judge.from", by[mid]["j_from"], "B")
+        # 申し立て(検討待ち・見送り)はランクを動かさず、印だけ
+        C.JUDGED.clear(); C.JUDGED.update({mid: {"by": "ask", "to": None, "st": "wait"}, hi: {"by": "ask", "to": None, "st": "reject"}})
+        C.assign_tiers(rs, {}, today)
+        by = {r["id"]: r for r in rs}
+        check("judge.ask_keep", by[mid]["tier"], "B")
+        check("judge.ask_note", by[mid].get("j_note"), "持ち主の申し立て:検討中")
+        check("judge.reject_keep", by[hi]["tier"], "A")
+        check("judge.reject_note", by[hi].get("j_note"), "持ち主の申し立て:見送り")
         # Claudeは下げない
         C.JUDGED.clear(); C.JUDGED.update({hi: {"by": "claude", "to": "C", "why": ""}})
         C.assign_tiers(rs, {}, today)
         check("judge.claude_no_down", next(r for r in rs if r["id"] == hi)["tier"], "A")
     finally:
         C.JUDGED.clear(); C.JUDGED.update(saved)
+    # 申し立ての状態の決まり方
+    o = {"id": "o-1", "gid": "1", "to": "S"}
+    check("judge.state_wait", C.owner_state(o, {})["by"], "ask")
+    rv = {"verdict": "partial", "to": "A", "for": "x", "against": "y", "why": "z", "looked": ["a"], "at": "d"}
+    check("judge.state_partial", (C.owner_state(o, {"o-1": rv})["by"], C.owner_state(o, {"o-1": rv})["to"]), ("review", "A"))
+    check("judge.state_reject", C.owner_state(o, {"o-1": dict(rv, verdict="reject", to=None)}).get("st"), "reject")
+    o2 = {"id": "o-2", "gid": "1", "to": "S", "again": True, "re": "o-1"}
+    check("judge.state_again", (C.owner_state(o2, {"o-1": rv})["by"], C.owner_state(o2, {"o-1": rv})["to"]), ("owner", "S"))
 
 
 def test_spot():

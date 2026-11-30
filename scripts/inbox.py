@@ -144,14 +144,19 @@ def parse_judge(m):
     if not gid.isdigit() or to not in JTIERS:
         return None
     tags = [t for t in (d.get("tags") or []) if t in JTAGS][:5]
-    return {"id": "o-" + clean(m.get("id"), 20), "gid": gid,
+    it = {"id": "o-" + clean(m.get("id"), 20), "gid": gid,
             "at": dt.datetime.fromtimestamp(m.get("time", 0), dt.timezone.utc)
             .astimezone(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes"),
             "game": clean(d.get("game"), 40), "to": to, "tags": tags, "text": clean(d.get("text"), 300)}
+    # Claudeの検討(見送り・一部採用)を読んだうえで「それでも」と押し直したもの=これで決定(最後に決めるのは持ち主)
+    re_id = clean(d.get("re"), 24)
+    if d.get("again") is True and re_id.startswith("o-"):
+        it["again"], it["re"] = True, re_id
+    return it
 
 
 def judges():
-    """持ち主の判定を拾って judgments.json の owner に足す(判例になる。Claudeが読んで、似た試合を自分で判断する)"""
+    """持ち主の判定を拾って judgments.json の owner に足す。まず「申し立て」になり、Claudeが検討してからランクと判例に入る(tools/JUDGE.md)"""
     owner = os.environ.get("NTFY_TOPIC")
     if not owner:
         return
