@@ -278,7 +278,7 @@ nav button .nb{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px
 
 <script src="tiers.js?v=1"></script>
 <script>
-const APP_VER="2026-11-30b";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
+const APP_VER="2026-11-30c";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
 // 今開いている結果(スマホには保存しない。別のタブに行ったり、アプリを離れたりしたら閉じる)
 const OPEN=new Set();
 // 1段目のネタバレ(見方の一言だけ)を開いた試合。スマホには保存しない(別のタブ・別の日・アプリを離れたら閉じる)
@@ -1100,7 +1100,7 @@ document.getElementById("main").addEventListener("click",e=>{
   if(act==="jtag"){const p=JPICK[id]||(JPICK[id]={to:"",tags:[]}), v=el.dataset.v;
     p.tags=p.tags.includes(v)?p.tags.filter(x=>x!==v):p.tags.concat(v); el.classList.toggle("on"); return}
   if(act==="jsend"){sendJudge(el);return}
-  if(act==="osave"){const v=(document.getElementById("otopic")||{}).value||""; store.set("owner_topic",v.trim()); render(); return}
+  if(act==="osave"){const v=(document.getElementById("otopic")||{}).value||""; store.set("owner_topic",v.trim()); render(); const b=document.querySelector('[data-act="osave"]'); if(b) b.textContent=v.trim()?"保存した ✓":"消した ✓"; return}
   if(act==="cal"){addCal(allGames().find(x=>x.id===id));return}
   if(act==="why"){
     const box=document.getElementById("wy_"+id); if(!box) return;
