@@ -278,7 +278,7 @@ nav button .nb{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px
 
 <script src="tiers.js?v=1"></script>
 <script>
-const APP_VER="2026-11-30a";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
+const APP_VER="2026-11-30b";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
 // 今開いている結果(スマホには保存しない。別のタブに行ったり、アプリを離れたりしたら閉じる)
 const OPEN=new Set();
 // 1段目のネタバレ(見方の一言だけ)を開いた試合。スマホには保存しない(別のタブ・別の日・アプリを離れたら閉じる)
@@ -1008,10 +1008,10 @@ function renderSettings(){
     <div style="color:var(--sub);font-size:12px;margin-top:8px">送るのはアプリのリンクだけ。試合の結果やランクは送らないよ</div></div>
   <div class="set"><h4>使い方</h4><button class="copy" data-act="ob" style="width:100%">使い方をもう一度見る</button></div>
   <div class="set"><h4>あなたの評価とランクのくらべ</h4>${myGaps()}</div>
-  ${ownerTopic()||/[?&#]owner/.test(location.href)?`<div class="set"><h4>持ち主用</h4>
+  ${`<div class="set"><details ${ownerTopic()||/[?&#]owner/.test(location.href)?"open":""}><summary style="font-weight:700">持ち主用(作った人だけ)</summary>
     <div style="font-size:13px">持ち主の通知チャンネル名(ntfy で受け取っている自分用のチャンネル)を入れると、結果の中に「持ち主の判定」が出る。送った判定はランクに入って、Claudeが似た試合を自分で判断するときの判例になる。</div>
     <div class="topic"><input id="otopic" value="${esc(ownerTopic())}" placeholder="チャンネル名" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)"><button class="copy" data-act="osave">保存</button></div>
-    <div style="color:var(--sub);font-size:12px;margin-top:8px">このスマホにだけ保存される。チャンネル名は人に教えないでね(知っている人は判定を送れてしまう)。消すと欄が消える。</div></div>`:""}
+    <div style="color:var(--sub);font-size:12px;margin-top:8px">このスマホにだけ保存される。チャンネル名は人に教えないでね(知っている人は判定を送れてしまう)。消すと欄が消える。</div></details></div>`}
   <div class="set"><h4>この端末の情報</h4><div style="color:var(--sub);font-size:13px">推し:${FAV?esc(DATA.teams[FAV]||FAV):"なし"}<br>データ更新:${DATA.generated_at.replace("T"," ")}</div></div>`;
 }
 // ---- はじめての使い方(最初の1回だけ。設定タブから見直せる) ----
