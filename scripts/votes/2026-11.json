@@ -1,0 +1,328 @@
+{
+ "month": "2026-11",
+ "opened_at": "2026-12-02T02:06+09:00",
+ "close_at": "2026-12-08T12:00+09:00",
+ "posted": true,
+ "closed": false,
+ "candidates": [
+  {
+   "key": "g:401909897",
+   "kind": "game",
+   "name": "11/1 PHI @ CHA",
+   "games": [
+    "401909897"
+   ],
+   "detail": [
+    {
+     "id": "401909897",
+     "date": "2026-11-01",
+     "away": "PHI",
+     "home": "CHA",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqafxarn2h",
+    "cid": "bafyreibdv35qstphkk6czofmkknqfrrbzbv2vkofielg7b2hu6jof3vmla"
+   }
+  },
+  {
+   "key": "g:401909906",
+   "kind": "game",
+   "name": "11/2 TOR @ LAL",
+   "games": [
+    "401909906"
+   ],
+   "detail": [
+    {
+     "id": "401909906",
+     "date": "2026-11-02",
+     "away": "TOR",
+     "home": "LAL",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqag5aby2h",
+    "cid": "bafyreieoydijobyojkoffwcn7ppa2ddqtcrzjwwctfzw2xhxvwv6gja2fu"
+   }
+  },
+  {
+   "key": "g:401909907",
+   "kind": "game",
+   "name": "11/3 OKC @ CLE",
+   "games": [
+    "401909907"
+   ],
+   "detail": [
+    {
+     "id": "401909907",
+     "date": "2026-11-03",
+     "away": "OKC",
+     "home": "CLE",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagcpzo2p",
+    "cid": "bafyreidmnaqkuf5f65idt2v3ybbp2pwxgeackbcifenfbyf6aocatsiula"
+   }
+  },
+  {
+   "key": "g:401909914",
+   "kind": "game",
+   "name": "11/3 NO @ MEM",
+   "games": [
+    "401909914"
+   ],
+   "detail": [
+    {
+     "id": "401909914",
+     "date": "2026-11-03",
+     "away": "NO",
+     "home": "MEM",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaghzxw2x",
+    "cid": "bafyreicej3lj3z5evzwap5qqxw47pgjzsqvqh7j2omr3sialihet6s3264"
+   }
+  },
+  {
+   "key": "g:401909933",
+   "kind": "game",
+   "name": "11/5 DAL @ SA",
+   "games": [
+    "401909933"
+   ],
+   "detail": [
+    {
+     "id": "401909933",
+     "date": "2026-11-05",
+     "away": "DAL",
+     "home": "SA",
+     "tier": "S"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagogxn2h",
+    "cid": "bafyreiav7ppsfem5udmkmbm3vd3zu2ebcakbqcbfx4zbnxgaa7ztkjl3qa"
+   }
+  },
+  {
+   "key": "g:401909935",
+   "kind": "game",
+   "name": "11/5 MIA @ LAC",
+   "games": [
+    "401909935"
+   ],
+   "detail": [
+    {
+     "id": "401909935",
+     "date": "2026-11-05",
+     "away": "MIA",
+     "home": "LAC",
+     "tier": "S"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaguje32j",
+    "cid": "bafyreidsh2p4llxtyk4utq744y3nba5yue2tlpxccq3l7aovmmumc7k3ny"
+   }
+  },
+  {
+   "key": "g:401909287",
+   "kind": "game",
+   "name": "11/7 WSH @ ATL",
+   "games": [
+    "401909287"
+   ],
+   "detail": [
+    {
+     "id": "401909287",
+     "date": "2026-11-07",
+     "away": "WSH",
+     "home": "ATL",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagzz6m2m",
+    "cid": "bafyreihjptjxdeyzzec4mxncp7mwcqp6rcqwjrfwgjlpwlpxwmm4z247pu"
+   }
+  },
+  {
+   "key": "g:401909294",
+   "kind": "game",
+   "name": "11/7 POR @ LAL",
+   "games": [
+    "401909294"
+   ],
+   "detail": [
+    {
+     "id": "401909294",
+     "date": "2026-11-07",
+     "away": "POR",
+     "home": "LAL",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahazqf2j",
+    "cid": "bafyreiajmphtz662mcdie2gt42e5zlggg3tf3gdjo7oyniw35xa53fgh4e"
+   }
+  },
+  {
+   "key": "g:401909942",
+   "kind": "game",
+   "name": "11/8 ORL @ GS",
+   "games": [
+    "401909942"
+   ],
+   "detail": [
+    {
+     "id": "401909942",
+     "date": "2026-11-08",
+     "away": "ORL",
+     "home": "GS",
+     "tier": "S"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahgbqo2x",
+    "cid": "bafyreidsq6yhsioe3luzzahyucyfr6m3gbt7nwurmekvmg76zjmgolpyla"
+   }
+  },
+  {
+   "key": "g:401909946",
+   "kind": "game",
+   "name": "11/9 LAL @ DET",
+   "games": [
+    "401909946"
+   ],
+   "detail": [
+    {
+     "id": "401909946",
+     "date": "2026-11-09",
+     "away": "LAL",
+     "home": "DET",
+     "tier": "S"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahmc2u2t",
+    "cid": "bafyreifksl5me5xc73sven3klf5cbcxq5s42k5jhyxkvutqkfkrhxogfwi"
+   }
+  },
+  {
+   "key": "g:401909956",
+   "kind": "game",
+   "name": "11/10 IND @ DAL",
+   "games": [
+    "401909956"
+   ],
+   "detail": [
+    {
+     "id": "401909956",
+     "date": "2026-11-10",
+     "away": "IND",
+     "home": "DAL",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahsvyd2n",
+    "cid": "bafyreifqcnvm4jclxvf4m2ieni3tfabjnc2aaeij7ughpldv4ngbdbmegy"
+   }
+  },
+  {
+   "key": "g:401909958",
+   "kind": "game",
+   "name": "11/10 SA @ PHX",
+   "games": [
+    "401909958"
+   ],
+   "detail": [
+    {
+     "id": "401909958",
+     "date": "2026-11-10",
+     "away": "SA",
+     "home": "PHX",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahy6xm2z",
+    "cid": "bafyreiaka7kuxophyzgah6bayhsqz7idd6xpeeat7ruvzyh3agos476o4a"
+   }
+  },
+  {
+   "key": "g:401909299",
+   "kind": "game",
+   "name": "11/14 ATL @ CHI",
+   "games": [
+    "401909299"
+   ],
+   "detail": [
+    {
+     "id": "401909299",
+     "date": "2026-11-14",
+     "away": "ATL",
+     "home": "CHI",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqai6cab2f",
+    "cid": "bafyreigltpsmbhyqsqm4tlxerfw4se2j6rnefk3nrgbpn7nfg3e5go5xpu"
+   }
+  },
+  {
+   "key": "g:401909304",
+   "kind": "game",
+   "name": "11/14 OKC @ LAC",
+   "games": [
+    "401909304"
+   ],
+   "detail": [
+    {
+     "id": "401909304",
+     "date": "2026-11-14",
+     "away": "OKC",
+     "home": "LAC",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaijavq2h",
+    "cid": "bafyreifhteqzf6jvkpasfhkkktfqgyhwtp3w2v6tm4tss4tnqhkecpszpa"
+   }
+  },
+  {
+   "key": "g:401910015",
+   "kind": "game",
+   "name": "11/19 BOS @ DEN",
+   "games": [
+    "401910015"
+   ],
+   "detail": [
+    {
+     "id": "401910015",
+     "date": "2026-11-19",
+     "away": "BOS",
+     "home": "DEN",
+     "tier": "A"
+    }
+   ],
+   "post": {
+    "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaipc5v2h",
+    "cid": "bafyreic6sqns7gci3adf4irgfo5dpyjyk7b6z5tvzdz64y5avcd4hokzqu"
+   }
+  }
+ ],
+ "root": {
+  "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqafqtp52h",
+  "cid": "bafyreidp2tbgpcy6rbjg7o7th3l7jpcuxywtyxl4fhq2cn5676httbtugu"
+ }
+}
