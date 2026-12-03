@@ -2,6 +2,20 @@
 "seeded": true,
 "items": [
 {
+"id": "r:50670615",
+"kind": "report",
+"date": "2026-12-03",
+"time": "2026-12-03T05:19:38Z",
+"teams": [
+"NO",
+"PHX"
+],
+"ja": null,
+"en": "Sources: Suns trading Jalen Green to Pelicans for Dejounte Murray",
+"url": "https://www.espn.com/nba/story/_/id/50670615/sources-suns-trading-jalen-green-pels-dejounte-murray",
+"src": "Shams Charania(ESPN)"
+},
+{
 "id": "r:50595534",
 "kind": "report",
 "date": "2026-11-25",
