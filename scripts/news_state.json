@@ -5,7 +5,7 @@
 "id": "r:50670615",
 "kind": "report",
 "date": "2026-12-03",
-"time": "2026-12-03T05:39:33Z",
+"time": "2026-12-03T21:17:50Z",
 "teams": [
 "NO",
 "PHX"
@@ -14,6 +14,32 @@
 "en": "Sources: Suns trading Jalen Green to Pelicans for Dejounte Murray",
 "url": "https://www.espn.com/nba/story/_/id/50670615/sources-suns-trading-jalen-green-pels-dejounte-murray",
 "src": "Shams Charania(ESPN)"
+},
+{
+"id": "t:d64b66811d56",
+"kind": "trade",
+"date": "2026-12-03",
+"time": "2026-12-03T00:00:00Z",
+"teams": [
+"NO",
+"PHX"
+],
+"ja": "ペリカンズが Jalen Green を獲得(サンズから。見返り:Dejounte Murray・a future 2巡目指名権・2巡目指名権の交換)",
+"en": "Acquired G Jalen Green from Phoenix Suns for G Dejounte Murray, a future second-round pick and a second-round pick swap.",
+"url": null
+},
+{
+"id": "t:2b0c33e0e113",
+"kind": "trade",
+"date": "2026-12-03",
+"time": "2026-12-03T00:00:00Z",
+"teams": [
+"PHX",
+"NO"
+],
+"ja": "サンズが Dejounte Murray・a future 2巡目指名権・2巡目指名権の交換 を獲得(ペリカンズから。見返り:Jalen Green)",
+"en": "Acquired G Dejounte Murray, a future second-round pick and a second-round pick swap from New Orleans in exchange for G Jalen Green.",
+"url": null
 },
 {
 "id": "r:50595534",
@@ -43,5 +69,7 @@
 "url": null
 }
 ],
-"star_alerted": []
+"star_alerted": [
+"t:d64b66811d56|Jalen Green"
+]
 }
