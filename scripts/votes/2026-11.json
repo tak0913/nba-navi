@@ -3,7 +3,7 @@
  "opened_at": "2026-12-02T02:06+09:00",
  "close_at": "2026-12-08T12:00+09:00",
  "posted": true,
- "closed": false,
+ "closed": true,
  "candidates": [
   {
    "key": "g:401909897",
@@ -24,7 +24,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqafxarn2h",
     "cid": "bafyreibdv35qstphkk6czofmkknqfrrbzbv2vkofielg7b2hu6jof3vmla"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.333
   },
   {
    "key": "g:401909906",
@@ -45,7 +47,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqag5aby2h",
     "cid": "bafyreieoydijobyojkoffwcn7ppa2ddqtcrzjwwctfzw2xhxvwv6gja2fu"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.889
   },
   {
    "key": "g:401909907",
@@ -66,7 +70,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagcpzo2p",
     "cid": "bafyreidmnaqkuf5f65idt2v3ybbp2pwxgeackbcifenfbyf6aocatsiula"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.69
   },
   {
    "key": "g:401909914",
@@ -87,7 +93,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaghzxw2x",
     "cid": "bafyreicej3lj3z5evzwap5qqxw47pgjzsqvqh7j2omr3sialihet6s3264"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.524
   },
   {
    "key": "g:401909933",
@@ -108,7 +116,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagogxn2h",
     "cid": "bafyreiav7ppsfem5udmkmbm3vd3zu2ebcakbqcbfx4zbnxgaa7ztkjl3qa"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.872
   },
   {
    "key": "g:401909935",
@@ -129,7 +139,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaguje32j",
     "cid": "bafyreidsh2p4llxtyk4utq744y3nba5yue2tlpxccq3l7aovmmumc7k3ny"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.564
   },
   {
    "key": "g:401909287",
@@ -150,7 +162,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqagzz6m2m",
     "cid": "bafyreihjptjxdeyzzec4mxncp7mwcqp6rcqwjrfwgjlpwlpxwmm4z247pu"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.542
   },
   {
    "key": "g:401909294",
@@ -171,7 +185,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahazqf2j",
     "cid": "bafyreiajmphtz662mcdie2gt42e5zlggg3tf3gdjo7oyniw35xa53fgh4e"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.771
   },
   {
    "key": "g:401909942",
@@ -192,7 +208,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahgbqo2x",
     "cid": "bafyreidsq6yhsioe3luzzahyucyfr6m3gbt7nwurmekvmg76zjmgolpyla"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.778
   },
   {
    "key": "g:401909946",
@@ -213,7 +231,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahmc2u2t",
     "cid": "bafyreifksl5me5xc73sven3klf5cbcxq5s42k5jhyxkvutqkfkrhxogfwi"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.916
   },
   {
    "key": "g:401909956",
@@ -234,7 +254,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahsvyd2n",
     "cid": "bafyreifqcnvm4jclxvf4m2ieni3tfabjnc2aaeij7ughpldv4ngbdbmegy"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.642
   },
   {
    "key": "g:401909958",
@@ -255,7 +277,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqahy6xm2z",
     "cid": "bafyreiaka7kuxophyzgah6bayhsqz7idd6xpeeat7ruvzyh3agos476o4a"
-   }
+   },
+   "votes": 0,
+   "buzz": 1.0
   },
   {
    "key": "g:401909299",
@@ -276,7 +300,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqai6cab2f",
     "cid": "bafyreigltpsmbhyqsqm4tlxerfw4se2j6rnefk3nrgbpn7nfg3e5go5xpu"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.344
   },
   {
    "key": "g:401909304",
@@ -297,7 +323,9 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaijavq2h",
     "cid": "bafyreifhteqzf6jvkpasfhkkktfqgyhwtp3w2v6tm4tss4tnqhkecpszpa"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.812
   },
   {
    "key": "g:401910015",
@@ -318,11 +346,21 @@
    "post": {
     "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqaipc5v2h",
     "cid": "bafyreic6sqns7gci3adf4irgfo5dpyjyk7b6z5tvzdz64y5avcd4hokzqu"
-   }
+   },
+   "votes": 0,
+   "buzz": 0.863
   }
  ],
  "root": {
   "uri": "at://did:plc:hug5sgqze2ajfyynipuvmqhs/app.bsky.feed.post/3n3mqafqtp52h",
   "cid": "bafyreidp2tbgpcy6rbjg7o7th3l7jpcuxywtyxl4fhq2cn5676httbtugu"
- }
+ },
+ "closed_at": "2026-12-08T12:24+09:00",
+ "total_votes": 0,
+ "decided_by": "buzz",
+ "winners": [
+  "g:401909958",
+  "g:401909946",
+  "g:401909906"
+ ]
 }
