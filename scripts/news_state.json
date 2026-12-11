@@ -2,6 +2,17 @@
 "seeded": true,
 "items": [
 {
+"id": "r:50752484",
+"kind": "report",
+"date": "2026-12-11",
+"time": "2026-12-11T20:41:38Z",
+"teams": [],
+"ja": null,
+"en": "Sources: NBA slam dunk contest winner to be awarded $1M Topps trading card",
+"url": "https://www.espn.com/nba/story/_/id/50752484/sources-nba-dunk-contest-champ-win-1m-topps-trading-card",
+"src": "Shams Charania(ESPN)"
+},
+{
 "id": "r:50748959",
 "kind": "report",
 "date": "2026-12-11",
@@ -14,6 +25,19 @@
 "en": "Nets acquiring Trey Murphy, Jordan Poole from Pelicans for Michael Porter, Terance Mann, two 1st-rounders, sources say",
 "url": "https://www.espn.com/nba/story/_/id/50748959/sources-nets-acquiring-poole-murphy-pelicans-porter-two-1st-round-picks",
 "src": "Shams Charania(ESPN)"
+},
+{
+"id": "t:89e64a8cbfc6",
+"kind": "trade",
+"date": "2026-12-11",
+"time": "2026-12-11T00:00:00Z",
+"teams": [
+"NO",
+"BKN"
+],
+"ja": "ペリカンズが Michael Porter Jr・Terance Mann・ドラフト指名権など を獲得(ネッツから。見返り:Trey Murphy III・Jordan Poole)",
+"en": "Acquired F Michael Porter Jr., G Terance Mann and draft consideration from Brooklyn in exchange for F Trey Murphy III and G Jordan Poole.",
+"url": null
 },
 {
 "id": "r:50700327",
@@ -97,6 +121,7 @@
 }
 ],
 "star_alerted": [
+"t:89e64a8cbfc6|Michael Porter Jr.",
 "t:d64b66811d56|Jalen Green"
 ]
 }
