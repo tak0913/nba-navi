@@ -2,6 +2,20 @@
 "seeded": true,
 "items": [
 {
+"id": "r:50748959",
+"kind": "report",
+"date": "2026-12-11",
+"time": "2026-12-11T06:42:51Z",
+"teams": [
+"BKN",
+"NO"
+],
+"ja": null,
+"en": "Nets acquiring Trey Murphy, Jordan Poole from Pelicans for Michael Porter, Terance Mann, two 1st-rounders, sources say",
+"url": "https://www.espn.com/nba/story/_/id/50748959/sources-nets-acquiring-poole-murphy-pelicans-porter-two-1st-round-picks",
+"src": "Shams Charania(ESPN)"
+},
+{
 "id": "r:50700327",
 "kind": "report",
 "date": "2026-12-08",
