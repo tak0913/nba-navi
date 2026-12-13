@@ -1667,7 +1667,11 @@ def add_trivia(games_days, records, roster_cache):
                                for lu in (r.get("lineup") or {}).values() if pid in (lu.get("pts") or {})]
                     # 長期離脱からの復帰(チームの直近8試合以上に出ていない主力が、出場予定に戻ってきた)
                     # 出ていなかった試合が全部「欠場」扱い(ケガ人リスト・出場なし)のときだけ。
-                    # ベンチで使われなかっただけの試合を「離脱」と言わないように。今日も出場微妙なら出さない
+                    # ベンチで使われなかっただけの試合を「離脱」と言わないように。今日も出場微妙なら出さない。
+                    # 「ケガ人リストに載っていない」だけでは復帰と言わない:リストからの抜け落ちがあるので
+                    # (2026-12 エドワーズが試合ごとのリストから消えて「復帰見込み」と誤表示)、
+                    # 載っていないときは、リーグ全体のリストでも確かめられた試合のときだけ出す。
+                    # 「出場濃厚」とはっきり出ているときは、そのまま出す
                     miss, all_out = 0, True
                     for r in reversed(hist_games):
                         if pid in r["lineup"][ab].get("pl", []):
@@ -1675,7 +1679,7 @@ def add_trivia(games_days, records, roster_cache):
                         miss += 1
                         all_out = all_out and norm(nm) in set(r["lineup"][ab].get("out", []))
                     st_now = next((p.get("status") for p in g["rosters"].get(ab, []) if norm(p["name"]) == norm(nm)), "")
-                    if miss >= 8 and len(hist_games) > miss and all_out and st_now in ("", "出場濃厚"):
+                    if miss >= 8 and len(hist_games) > miss and all_out and (st_now == "出場濃厚" or (st_now == "" and g["id"] in INJ_CHECKED)):
                         items.append({"kind": "復帰", "text": f"{short_name(nm)}が{miss}試合ぶりの復帰見込み", "big": True, "rank": 2})
                     if c:
                         # 記録目前(通算得点のキリのいい数字まであと少し)
@@ -1834,6 +1838,29 @@ def build_game_safe(e, start, season, strong, roster_cache):
             return None, None
 
 
+INJ_CHECKED = set()   # ケガ人リストを2つの情報元で確かめられた試合のid
+LEAGUE_INJ = {}   # リーグ全体のケガ人リスト(1回の更新で1度だけ取る)。取れなかったら {"_failed": True}
+
+
+def league_injuries():
+    """リーグ全体のケガ人リスト(2つ目の情報元)。チーム略称 → {名前: ESPNの1件}。
+    試合ごとのケガ人リストは、長く休んでいる選手がときどき抜け落ちる(2026-12 エドワーズで発生)ので、
+    これで穴埋めする。取れなかったときは {"_failed": True}"""
+    if not LEAGUE_INJ:
+        try:
+            d = get(f"{API}/injuries")
+            for t in d.get("injuries", []):
+                for i in t.get("injuries", []):
+                    ath = i.get("athlete", {}) or {}
+                    ab = (ath.get("team") or {}).get("abbreviation")
+                    if ab:
+                        LEAGUE_INJ.setdefault(ab, {})[norm(ath.get("displayName", ""))] = i
+            LEAGUE_INJ.setdefault("_ok", True)
+        except Exception:
+            LEAGUE_INJ["_failed"] = True
+    return LEAGUE_INJ
+
+
 def build_game(e, start, season, strong, roster_cache, summary=None):
     comp = e["competitions"][0]
     state = comp["status"]["type"]["state"]
@@ -1854,6 +1881,24 @@ def build_game(e, start, season, strong, roster_cache, summary=None):
                 "status": INJ_JA.get(i.get("status"), i.get("status", "")),
                 "detail": injury_reason(det),
                 "return": return_label(det.get("returnDate"), start.date())}
+    # まだ終わっていない試合は、リーグ全体のケガ人リストで抜けを埋める(試合ごとの方にいる選手はそちらを優先)。
+    # 終わった試合には使わない(リーグ全体の方は「今」の状態なので、過去の試合の日とはずれる)
+    inj_checked = False   # 2つの情報元の両方で確かめられたか(「復帰」の判定に使う)
+    if not completed and not failed:
+        lg = league_injuries()
+        inj_checked = not lg.get("_failed")
+        for t in teams:
+            ab = t["abbr"]
+            for k, i in (lg.get(ab) or {}).items():
+                if k in inj.get(ab, {}):
+                    continue
+                det = i.get("details", {}) or {}
+                inj.setdefault(ab, {})[k] = {
+                    "status": INJ_JA.get(i.get("status"), i.get("status", "")),
+                    "detail": injury_reason(det),
+                    "return": return_label(det.get("returnDate"), start.date())}
+    if inj_checked:
+        INJ_CHECKED.add(e["id"])
     out_pre = {ab: {k for k, v in d.items() if v["status"] in ("欠場", "出場停止")} for ab, d in inj.items()}
 
     rosters = {}
