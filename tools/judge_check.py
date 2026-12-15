@@ -2,6 +2,7 @@
 """Claudeの判定(scripts/claude_judge.json)が決まりを守っているか確かめる。OKなら「OK」とだけ出す。
   python3 tools/judge_check.py
 """
+import datetime as dt
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,7 @@ try:
     arch = {r["id"]: r for r in json.load(open(os.path.join(S, "archive.json")))}
 except Exception:
     arch = {}
+TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()   # 日本時間
 bad = []
 SCORE = re.compile(r"\d{2,3}\s*[-–対]\s*\d{2,3}")
 RESULT = re.compile(r"勝った|負けた|勝利|敗れ|敗戦|勝ち越し|白星|黒星")
@@ -52,7 +54,8 @@ for gid, c in (cj.get("claude") or {}).items():
     r = arch.get(str(gid))
     if r:
         calc = r.get("j_from") or r.get("tier")
-        if calc in RK and RK[to] <= RK[calc]:
+        # 書いたあとに計算のほうが上がって追いつくことがある。前の日の分は書き換えない決まりなので、今日書いた分だけ見る
+        if c["at"] >= TODAY and calc in RK and RK[to] <= RK[calc]:
             bad.append(f"{gid}: 今の計算({calc})より上げていない(上げないなら to は null)")
         if calc in RK and RK[to] - RK[calc] > steps:
             bad.append(f"{gid}: {steps}段より多く上げている({calc}→{to})")
