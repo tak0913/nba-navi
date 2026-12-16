@@ -54,11 +54,13 @@ for gid, c in (cj.get("claude") or {}).items():
     r = arch.get(str(gid))
     if r:
         calc = r.get("j_from") or r.get("tier")
-        # 書いたあとに計算のほうが上がって追いつくことがある。前の日の分は書き換えない決まりなので、今日書いた分だけ見る
-        if c["at"] >= TODAY and calc in RK and RK[to] <= RK[calc]:
-            bad.append(f"{gid}: 今の計算({calc})より上げていない(上げないなら to は null)")
-        if calc in RK and RK[to] - RK[calc] > steps:
-            bad.append(f"{gid}: {steps}段より多く上げている({calc}→{to})")
+        # ランクはほかの試合とくらべて決まるので、書いたあとに計算が上がることも下がることもある。
+        # 前の日の分は書き換えない決まりなので、計算とくらべるのは今日書いた分だけ
+        if c["at"] >= TODAY and calc in RK:
+            if RK[to] <= RK[calc]:
+                bad.append(f"{gid}: 今の計算({calc})より上げていない(上げないなら to は null)")
+            if RK[to] - RK[calc] > steps:
+                bad.append(f"{gid}: {steps}段より多く上げている({calc}→{to})")
 # 申し立ての検討
 for cid, rv in reviews.items():
     o = by_case.get(cid)

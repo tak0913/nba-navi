@@ -366,9 +366,36 @@ def test_spot():
     check("spot.cap", C.spot_bonus(rs[0]), C.CFG["spot"]["cap_with_moment"] - 10)
 
 
+def test_judge_check():
+    # 判定の確認ツール:計算とくらべるのは今日書いた分だけ。あとからランクが動いても、前の日の分では止まらない
+    import shutil, subprocess, tempfile
+    tool = os.path.join(HERE, "..", "..", "tools", "judge_check.py")
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+
+    def run(calc, days_ago):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "tools")); os.mkdir(os.path.join(tmp, "scripts"))
+            shutil.copy(tool, os.path.join(tmp, "tools"))
+            at = (today - dt.timedelta(days=days_ago)).isoformat()
+            files = {"config.json": {"judge": {"claude_max_steps": 1}},
+                     "judgments.json": {"owner": [{"id": "o-1", "gid": "1", "to": "A", "again": True}]},
+                     "claude_judge.json": {"claude": {"2": {"to": "A", "why": "テスト", "like": ["o-1"], "at": at}}},
+                     "archive.json": [{"id": "2", "tier": "A", "j_from": calc}]}
+            for name, d in files.items():
+                with open(os.path.join(tmp, "scripts", name), "w", encoding="utf-8") as f:
+                    json.dump(d, f, ensure_ascii=False)
+            return subprocess.run([sys.executable, os.path.join(tmp, "tools", "judge_check.py")], capture_output=True).returncode
+
+    check("judge_check.today_ok", run("B", 0), 0)
+    check("judge_check.today_same", run("A", 0), 1)        # 今日の分:上げていない
+    check("judge_check.today_two_steps", run("C", 0), 1)   # 今日の分:2段上げ
+    check("judge_check.old_calc_up", run("A", 2), 0)       # 前の日の分:あとから計算が上がった
+    check("judge_check.old_calc_down", run("C", 2), 0)     # 前の日の分:あとから計算が下がった
+
+
 def main():
     update = "--update" in sys.argv
-    for t in (lambda: test_snapshot(update), test_tiers, test_surprise, test_absence, test_text, test_news, test_quarters, test_arena_return, test_bsky, test_judge, test_spot):
+    for t in (lambda: test_snapshot(update), test_tiers, test_surprise, test_absence, test_text, test_news, test_quarters, test_arena_return, test_bsky, test_judge, test_judge_check, test_spot):
         try:
             t()
         except Exception as e:
