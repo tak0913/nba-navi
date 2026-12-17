@@ -2,6 +2,20 @@
 "seeded": true,
 "items": [
 {
+"id": "r:50805584",
+"kind": "report",
+"date": "2026-12-17",
+"time": "2026-12-17T03:52:34Z",
+"teams": [
+"DEN",
+"LAC"
+],
+"ja": null,
+"en": "Sources: Nuggets trading Gordon to Clippers for Hachimura, Jones, Dunn",
+"url": "https://www.espn.com/nba/story/_/id/50805584/sources-nuggets-trading-gordon-clippers-three-players",
+"src": "Shams Charania(ESPN)"
+},
+{
 "id": "r:50752484",
 "kind": "report",
 "date": "2026-12-11",
