@@ -89,6 +89,9 @@ h3:first-child{margin-top:0}
 .btn{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:15px;font-weight:600}
 .btn.warn{border-color:#ff6b4a;color:#ff6b4a}
 .btn.soft{border-color:rgba(255,159,67,.6);color:var(--brand)}
+.imgbtn{display:block;width:calc(100% - 28px);margin:0 14px 10px;padding:10px;border-radius:10px;border:1px solid rgba(6,199,85,.55);background:rgba(6,199,85,.10);color:#3ddc84;font-size:14px;font-weight:700}
+.imgview{position:fixed;inset:0;z-index:60;background:rgba(5,6,9,.95);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.imgview img{display:block;width:100%;max-width:520px;margin:10px auto}
 .gbox{margin-top:8px}
 .gbox .gtxt{font-size:15px;margin:2px 0 10px;line-height:1.5}
 .btn.fav{border-color:rgba(199,146,234,.6);color:#d7b8f3;margin-bottom:8px}
@@ -278,7 +281,7 @@ nav button .nb{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px
 
 <script src="tiers.js?v=1"></script>
 <script>
-const APP_VER="2026-11-30c";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
+const APP_VER="2026-12-24a";   // 画面を直したら変える。データ側と違ったら自動で読み込み直す(ホーム画面のアプリが古い画面のままになるのを防ぐ)
 // 今開いている結果(スマホには保存しない。別のタブに行ったり、アプリを離れたりしたら閉じる)
 const OPEN=new Set();
 // 1段目のネタバレ(見方の一言だけ)を開いた試合。スマホには保存しない(別のタブ・別の日・アプリを離れたら閉じる)
@@ -782,6 +785,7 @@ function gameCard(g){
       <div class="match"><div class="teams">${esc(a.abbr)}<span class="at">@</span><span class="hm">${esc(h.abbr)}</span><span class="hmtag">HOME</span></div>
       <div class="meta">${g.start} 開始・${esc(g.venue)}</div>${cupTag(g.cup)}${g.stale?`<div class="stale">⚠ ${g.stale==="nodata"?"今回はこの試合の情報を取れなかった(次の更新で直るはず)":"今回は取れなかったので、前回の欠場情報を出してるよ"}</div>`:""}${!g.completed?previewHTML(g):""}${isPre(g)&&g.start_utc?`<div><button class="cal" data-act="cal" data-id="${g.id}">📅 カレンダーに入れる</button></div>`:""}${tierLine(g)}</div>${stateLabel(g)}</div>
     ${quick(g)}${triviaHTML(g)}${rev}
+    <button class="imgbtn" data-act="img" data-id="${g.id}">🖼 この試合を画像で送る</button>
     <button class="more" data-act="toggle" data-id="${g.id}"><span class="o">👥 ロスター・チームの強みを見る</span><span class="c">閉じる</span> <span class="chev">▾</span></button>
     <div class="body"><h3>ロスター</h3><div class="rosters">${roster(g,a)}${roster(g,h)}</div>
       <h3>チームの強み</h3>${str}</div></div>`;
@@ -1131,6 +1135,7 @@ document.getElementById("main").addEventListener("click",e=>{
   if(act==="jsend"){sendJudge(el);return}
   if(act==="jagain"){sendAgain(el,JLAST[id]);return}
   if(act==="osave"){const v=(document.getElementById("otopic")||{}).value||""; store.set("owner_topic",v.trim()); render(); const b=document.querySelector('[data-act="osave"]'); if(b) b.textContent=v.trim()?"保存した ✓":"消した ✓"; return}
+  if(act==="img"){shareImage(allGames().find(x=>x.id===id));return}
   if(act==="cal"){addCal(allGames().find(x=>x.id===id));return}
   if(act==="why"){
     const box=document.getElementById("wy_"+id); if(!box) return;
@@ -1198,6 +1203,89 @@ document.getElementById("main").addEventListener("click",e=>{
 // アプリを離れたら(ホームに戻る・別のアプリ・画面を消す)開いていた結果を閉じる。戻ってきたときにネタバレが出たままにならないように
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(OPEN.size||GUIDE.size)){closeAll();if(DATA)render()}});
 window.addEventListener("pagehide",()=>{closeAll()});
+// ---- 試合カードを1枚の画像にして送る ----
+// 画面の写しではなく、試合前からわかる情報だけを描き直す(結果・ランク・順位は描かないので、ネタバレを開いていても混ざらない)
+function cardImage(g){
+  const W=390, PAD=16, K=2.5, FONT='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif';
+  const C={bg:"#151821",panel:"#1d212c",line:"#262b37",text:"#eef1f6",sub:"#949db0",brand:"#ff7a3d",out:"#ff5a5a",q:"#ffb547",p:"#7bd389"};
+  const [h,a]=g.teams;
+  const day=allDays().find(d=>d.games.some(x=>x.id===g.id));
+  const paint=(x)=>{
+    let y=PAD;
+    const font=(size,bold)=>{x.font=`${bold?700:400} ${size}px ${FONT}`};
+    // 幅に収まるように折り返す(英語は単語の途中で切らない)
+    const wrap=(t,w)=>{const out=[];let cur="";
+      for(const tk of String(t).match(/[A-Za-z0-9.'\-]+|\s+|[\s\S]/gu)||[]){
+        if(cur&&x.measureText(cur+tk).width>w){out.push(cur.trimEnd());cur=tk.trimStart()}else cur+=tk}
+      if(cur.trim()) out.push(cur.trimEnd()); return out};
+    const text=(t,size,color,bold,left=PAD,w=W-PAD-left)=>{font(size,bold);x.fillStyle=color;
+      for(const l of wrap(t,w)){x.fillText(l,left,y);y+=size*1.45}};
+    const rule=()=>{y+=6;x.fillStyle=C.line;x.fillRect(PAD,y,W-PAD*2,1);y+=12};
+    text("🏀 NBA 観戦ナビ",12,C.sub,true);
+    y+=4; text(`${a.abbr} @ ${h.abbr}(HOME)`,24,C.text,true);
+    text(`${day?md(day.date)+" ":""}${g.start} 開始・${g.venue}`,12,C.sub);
+    if(g.cup) text(`🏆 NBAカップ ${CUP_JA[g.cup]||""}`,12,"#d6af37",true);
+    if(!g.completed){
+      y+=4; text(`期待度 ${"★".repeat(g.expect||0)}${"☆".repeat(3-(g.expect||0))}${g.heat?" 🔥":""}`,15,C.text,true);
+      const pv=g.preview;
+      if(typeof pv==="string") text("見どころ:"+pv,13,C.text);
+      else if(pv){
+        if(pv.vs) text(pv.vs.map(v=>v[2]).join(" vs "),15,C.text,true);
+        if(pv.tie) text(`${pv.tie.label}:${pv.tie.text}`,13,"#ffd0a8");
+        if(pv.rest) text(pv.rest,12,C.sub);
+      }
+    }
+    if(g.stale) text(g.stale==="nodata"?"⚠ 今回はこの試合の情報を取れなかった":"⚠ 前回の欠場情報を出してるよ",11,"#f5c26b");
+    rule();
+    for(const t of [a,h]){
+      const ps=(g.rosters[t.abbr]||[]).filter(p=>p.status&&p.status!=="出場濃厚");
+      text(t.abbr,14,C.sub,true); y+=2;
+      if(!ps.length) text("欠場情報なし",13,C.text);
+      for(const p of ps){
+        const col=C[chipClass(p.status)]||C.text, w=W-PAD*2-20;
+        font(13,true); const l1=wrap(`${p.name}:${p.status}${p.detail?`(${p.detail})`:""}`,w);
+        font(11,false); const l2=p.ret?wrap(p.ret,w):[];
+        const bh=l1.length*19+l2.length*16+10;
+        x.fillStyle=C.panel; x.fillRect(PAD,y,W-PAD*2,bh); y+=5;
+        for(const l of l1){font(13,true);x.fillStyle=col;x.fillText(l,PAD+10,y);y+=19}
+        for(const l of l2){font(11,false);x.fillStyle=C.sub;x.fillText(l,PAD+10,y);y+=16}
+        y+=10;
+      }
+      y+=6;
+    }
+    if((g.trivia||[]).length){
+      rule(); text("💡 ちなみに",14,"#ffd0a8",true); y+=2;
+      for(const t of g.trivia){text(`・${t.kind}:${t.text}`,12,C.text);y+=3}
+    }
+    rule();
+    text(`${DATA.generated_at.slice(5,16).replace("T"," ")} 更新時点の情報(あとで変わることがあるよ)`,10,C.sub);
+    text("tak0913.github.io/nba-navi",10,C.sub);
+    return y+PAD;
+  };
+  const cv=document.createElement("canvas"), x=cv.getContext("2d");
+  x.textBaseline="top"; const H=Math.ceil(paint(x));   // 1回目は高さを測るだけ
+  cv.width=W*K; cv.height=H*K;
+  x.scale(K,K); x.textBaseline="top"; x.fillStyle=C.bg; x.fillRect(0,0,W,H);
+  x.fillStyle=tcol(h.abbr); x.fillRect(0,0,W,4);
+  paint(x);
+  return cv;
+}
+function shareImage(g){
+  if(!g) return;
+  // 共有の画面はボタンを押した直後しか開けないので、画像は待ち時間なしで作る
+  const url=cardImage(g).toDataURL("image/png"), bin=atob(url.split(",")[1]);
+  const file=new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],`nba-${g.id}.png`,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))
+    navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError") showImage(url)});
+  else showImage(url);
+}
+// 共有の画面が出せないブラウザ(LINEの中など)は、画像を出して長押しで保存してもらう
+function showImage(url){
+  const d=document.createElement("div"); d.className="imgview";
+  d.innerHTML=`<div>画像を長押しして、保存か共有してね</div><img alt="試合の情報の画像" src="${url}"><button class="btn">閉じる</button>`;
+  d.querySelector("button").onclick=()=>d.remove();
+  document.body.appendChild(d);
+}
 // ---- LINEで送る(アプリのリンクだけ。試合の結果やランクは送らない) ----
 const SHARE_URL="https://tak0913.github.io/nba-navi/";
 const SHARE_TEXT="NBA 観戦ナビ:ネタバレなしで「この試合は見るべきか」がわかるアプリ🏀\n"+SHARE_URL;
