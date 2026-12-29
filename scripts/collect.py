@@ -1861,6 +1861,28 @@ def league_injuries():
     return LEAGUE_INJ
 
 
+def keep_pregame_injuries(eid, state, inj, summary, incomplete):
+    """試合前の欠場リストを保存して、始まった後・終わった後もそれを出す(inj をその場で書き換える)。
+    試合ごとのケガ人リストは長く休んでいる選手が抜けることがあり、試合中のケガが「欠場」で載ることもあるので。
+    incomplete = 今回の情報が欠けている(前の保存があれば上書きしない)"""
+    path = _cache_path("inj", eid)
+    if state == "pre":
+        if not (incomplete and os.path.exists(path)):
+            _cache_save(path, inj)
+        return
+    # inj_fix.json は、保存がない過去の試合を手で直すためのもの
+    saved = (_cache_load(path) if os.path.exists(path)
+             else load_json(os.path.join(HERE, "inj_fix.json"), {}).get(str(eid), {}))
+    for ab, d in saved.items():
+        for k, v in d.items():
+            inj.setdefault(ab, {})[k] = v
+    # 出場した選手は欠場欄に出さない(直前の復帰・試合中のケガ)
+    for ab, rows in box_players(summary).items():
+        for r in rows:
+            if not r["dnp"]:
+                inj.get(ab, {}).pop(norm(r["name"]), None)
+
+
 def build_game(e, start, season, strong, roster_cache, summary=None):
     comp = e["competitions"][0]
     state = comp["status"]["type"]["state"]
@@ -1899,6 +1921,7 @@ def build_game(e, start, season, strong, roster_cache, summary=None):
                     "return": return_label(det.get("returnDate"), start.date())}
     if inj_checked:
         INJ_CHECKED.add(e["id"])
+    keep_pregame_injuries(e["id"], state, inj, summary, failed or not inj_checked)
     out_pre = {ab: {k for k, v in d.items() if v["status"] in ("欠場", "出場停止")} for ab, d in inj.items()}
 
     rosters = {}
