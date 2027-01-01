@@ -2,6 +2,32 @@
 "seeded": true,
 "items": [
 {
+"id": "t:43021ddc1429",
+"kind": "trade",
+"date": "2026-12-31",
+"time": "2026-12-31T00:00:00Z",
+"teams": [
+"WSH",
+"GS"
+],
+"ja": "ウィザーズが Draymond Green・Kristaps Porzingis・Moses Moody・2032年の1巡目指名権 を獲得(ウォリアーズから。見返り:Anthony Davis)",
+"en": "Acquired Fs Draymond Green and Kristaps Porzingis, G Moses Moody and a 2032 first-round draft pick from Golden State Warriors for C Anthony Davis.",
+"url": null
+},
+{
+"id": "t:429f7a5ba4cc",
+"kind": "trade",
+"date": "2026-12-31",
+"time": "2026-12-31T00:00:00Z",
+"teams": [
+"GS",
+"WSH"
+],
+"ja": "ウォリアーズが Anthony Davis を獲得(ウィザーズから。見返り:Draymond Green・Kristaps Porzingis・Moses Moody・2032年の1巡目指名権)",
+"en": "Acquired C Anthony Davis from Washington in exchange for Fs Draymond Green and Kristaps Porzingis, G Moses Moody and a 2032 first-round draft pick.",
+"url": null
+},
+{
 "id": "r:50805584",
 "kind": "report",
 "date": "2026-12-17",
@@ -148,6 +174,7 @@
 }
 ],
 "star_alerted": [
+"t:429f7a5ba4cc|Anthony Davis",
 "t:89e64a8cbfc6|Michael Porter Jr.",
 "t:d64b66811d56|Jalen Green"
 ]
